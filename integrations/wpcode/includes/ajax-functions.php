@@ -1,0 +1,57 @@
+<?php
+/**
+ * Ajax Functions
+ *
+ * @package     AutomatorWP\WPCode\Ajax_Functions
+ * @since       1.0.0
+ */
+// Exit if accessed directly
+if( !defined( 'ABSPATH' ) ) exit;
+
+/**
+ * Ajax function for selecting snippets
+ *
+ * @since 1.0.0
+ */
+function automatorwp_wpcode_ajax_get_snippets() {
+    // Security check
+    check_ajax_referer( 'automatorwp_admin', 'nonce' );
+
+    // Permissions check
+    if( ! current_user_can( automatorwp_get_manager_capability() ) ) {
+        wp_send_json_error( __( 'You\'re not allowed to perform this action.', 'automatorwp' ) );
+    }
+    
+    global $wpdb;
+
+    // Pull back the search string
+    $search = isset( $_REQUEST['q'] ) ? $wpdb->esc_like( $_REQUEST['q'] ) : '';
+
+    $snippets = automatorwp_wpcode_get_snippets( );
+
+    $results = array();
+
+    // Parse snippet results to match select2 results
+    foreach ( $snippets as $snippet ) {
+
+        if( ! empty( $search ) ) {
+            if( strpos( strtolower( $snippet['name'] ), strtolower( $search ) ) === false ) {
+                continue;
+            }
+        }
+        
+        $results[] = array(
+            'id' => $snippet['id'],
+            'text' => $snippet['name']
+        );
+    }
+
+    // Prepend option none
+    $results = automatorwp_ajax_parse_extra_options( $results );
+
+    // Return our results
+    wp_send_json_success( $results );
+    die;
+
+}
+add_action( 'wp_ajax_automatorwp_wpcode_get_snippets', 'automatorwp_wpcode_ajax_get_snippets' );
