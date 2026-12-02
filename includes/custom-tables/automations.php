@@ -1097,4 +1097,4 @@ function automatorwp_automations_delete_object( $object_id ) {
     }
 
 }
-add_action( 'delete_object', 'automatorwp_automations_delete_object' );
+add_action( 'ct_delete_object', 'automatorwp_automations_delete_object' );

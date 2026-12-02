@@ -88,4 +88,4 @@ function automatorwp_triggers_delete_object( $object_id ) {
     $wpdb->query( "DELETE lm FROM {$logs_meta} lm LEFT JOIN {$logs} l ON l.id = lm.id WHERE l.id IS NULL" );
 
 }
-add_action( 'delete_object', 'automatorwp_triggers_delete_object' );
+add_action( 'ct_delete_object', 'automatorwp_triggers_delete_object' );
